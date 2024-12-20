@@ -2,4 +2,9 @@
 *.csv
 *.txt
 *.exe
+<<<<<<< HEAD
 *.py
+*.docx
+=======
+*.py
+>>>>>>> 1_raikov_ilya_lab_5
