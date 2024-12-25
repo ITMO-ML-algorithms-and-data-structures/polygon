@@ -3,13 +3,13 @@
 #include <unordered_map>
 #include <ctime> // Для проверки времени работы алгоритма на 25 элементов
 
-/* 
+/*
 Поиск подмассивов размера K в массиве размера N, сумма элементов которых равна нулю
 K = 4, N - до 25. Сложность - medium. Сложность алгоритма не менее N^K.
 */
 
 bool AreDiffirent(std::vector<int> arr1, std::vector<int> arr2) {
-    
+
     std::unordered_map<int, int> hesh_table;
     // Для подсчёта кол-ва элементов используем хэш-таблицу
 
@@ -20,7 +20,7 @@ bool AreDiffirent(std::vector<int> arr1, std::vector<int> arr2) {
         ++hesh_table[i];
     }
 
-    for (int i = 0; i < arr1.size(); i++) {
+    for (int i = 0; i < arr1.size(); i++) { // O(N)
         if (hesh_table[arr1[i]] == 1) { return true; }
     } // Сверяя каждый элемент на наличие уникального элемента, 
       // мы проверяем, различны ли массивы
@@ -32,7 +32,7 @@ bool AreDiffirent(std::vector<int> arr1, std::vector<int> arr2) {
 std::vector<std::vector<int>> MakeMasks(std::vector<int> arr) {
 
     std::vector<std::vector<int>> output;
-    
+
     for (int i1 = 0; i1 < arr.size(); i1++) {
         for (int i2 = 0; i2 < arr.size(); i2++) {
             for (int i3 = 0; i3 < arr.size(); i3++) {
@@ -43,18 +43,18 @@ std::vector<std::vector<int>> MakeMasks(std::vector<int> arr) {
                         std::vector<int> part_of_output = { i1, i2, i3, i4 };
                         bool key = true;
 
-                        for (std::vector<int> vector : output) {
-                            if (not AreDiffirent(part_of_output, vector)) {
+                        for (std::vector<int> vector : output) { // O(K)
+                            if (not AreDiffirent(part_of_output, vector)) { // O(P)
                                 key = false;
                             }
                         }
                         if (key) { output.push_back(part_of_output); }
-                        
+
                     }
                 }
             }
         }
-    }
+    } // O(N^4)
     return output;
 }
 
@@ -62,12 +62,11 @@ int main() {
     int start = clock();
 
     std::vector<int> input = { -14, -13, -12, -11, -10,
-                               -9, -8, -6, -5, -4,
-                               -3, -2, -1, 0, 1,
-                               2, 3, 4, 5, 6,
-                               7, 8, 9, 10, 11,
-                               12, 13, 14, 15, 16};
-                            // Массив из 25 элементов
+                           -9, -8, -6, -5, -4,
+                           -3, -2, -1, 0, 1,
+                           2, 3, 4, 5, 6,
+                           7, 8, 9, 10, 11,
+                           12, 13, 14, 15, 16 };    // Массив из 30 элементов
 
     for (std::vector<int> arr : MakeMasks(input)) {
         for (int a : arr) {
