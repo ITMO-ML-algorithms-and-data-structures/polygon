@@ -3,14 +3,14 @@
 
 using std::vector, std::min;
 
-long long maximum_value_sum(vector<int>& nums, int k, vector<vector<int>>& edges) {
-        int n = nums.size(); 
-        long long ans = 0; 
-        int xor_d = 1e9;
-        int nxor_d = 1e9;
-        int cnt = 0;
+long long maximum_value_sum(vector<int>& nums, int k, vector<vector<int>>& edges) { //24+4*n (nums) + 4 (k) + 24+24*m+4*l (edges)
+        int n = nums.size(); //4 байт
+        long long ans = 0; //8 байт
+        int xor_d = 1e9; //4 байт
+        int nxor_d = 1e9; //4 байт
+        int cnt = 0; //4 байт
         for (int i = 0 ; i < n ; i++) {
-            int xor_val = nums[i]^k;
+            int xor_val = nums[i]^k; //4 байт
             if (xor_val > nums[i]) {
                 cnt++;
                 ans += xor_val; 
@@ -19,7 +19,7 @@ long long maximum_value_sum(vector<int>& nums, int k, vector<vector<int>>& edges
                 ans += nums[i];
                 nxor_d = min(nxor_d , nums[i]-xor_val); 
             }
-        }
+        } //всего один цикл, проходящий по всем вершинам, поэтому O(N)
         if (cnt%2 == 0) 
             return ans;
 
