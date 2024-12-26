@@ -262,13 +262,55 @@ std::vector<Node*> Graph::Dijkstra(Node* start, Node* target) {
 
 std::vector<Node*> Graph::AStar(Node* start, Node* target) {
 
+    using dist_pair = std::pair<std::pair<double, double>, Node*>;
+
     std::map<Node*, double> approximate_cost;
     std::map<Node*, double> cost;
     std::map<Node*, Node*> parent;
+    std::map<Node*, bool> visited;
 
-    for (auto& [_, node] : this->nodes)
+    std::priority_queue<dist_pair, std::vector<dist_pair>, std::greater<dist_pair>> priority_queue;
+
+    for (auto& [_, node] : this->nodes) {
         approximate_cost[node] = std::sqrt(std::pow(node->lon - target->lon, 2) + std::pow(node->lat - target->lat, 2));
+        cost[node] = std::numeric_limits<double>::max();
+    }
 
-    
+    cost[start] = 0;
+    priority_queue.push(std::make_pair(std::make_pair(approximate_cost[start] + cost[start], approximate_cost[start]), start));
+
+    Node* cur = start;
+
+    while (visited.size() != this->nodes.size()) {
+
+        for (auto& [adj_node, weight] : cur->adj_nodes) {
+            if (!visited[adj_node]) {
+                if (cost[cur] + weight < cost[adj_node]) {
+                    cost[adj_node] = cost[cur] + weight;
+                    parent[adj_node] = cur;
+                }
+                priority_queue.push(std::make_pair(std::make_pair(approximate_cost[adj_node] + cost[adj_node], approximate_cost[adj_node]), adj_node));
+            }
+        }
+
+        if (priority_queue.size() == 0) break;
+
+        visited[cur] = true;
+
+        while (visited[cur] && priority_queue.size() > 0) {
+            cur = priority_queue.top().second;
+            priority_queue.pop();
+        }
+
+    }
+
+    std::vector<Node*> path;
+
+    for (Node* i = target; i != nullptr; i = parent[i])
+        path.push_back(i);
+
+    std::reverse(path.begin(), path.end());
+
+    return path;
 
 }
