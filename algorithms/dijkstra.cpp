@@ -11,14 +11,10 @@ std::vector<Node*> dijkstra(Graph& graph, Node* start, Node* goal) {
         return {};
     }
 
-    // Минимальные расстояния до узлов
     std::unordered_map<Node*, double> distances;
-    // Откуда пришли в узел
     std::unordered_map<Node*, Node*> came_from;
-    // Посещённые узлы
     std::unordered_map<Node*, bool> visited;
 
-    // Инициализация расстояний
     for (const auto& node : graph.nodes) { // Используем graph.nodes
         distances[node.get()] = std::numeric_limits<double>::infinity();
     }

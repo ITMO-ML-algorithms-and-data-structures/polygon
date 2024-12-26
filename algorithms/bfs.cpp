@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <queue>
 #include "algorithms.h"
 
 // Алгоритм поиска пути в ширину

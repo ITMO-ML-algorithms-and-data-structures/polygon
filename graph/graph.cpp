@@ -7,6 +7,8 @@
 #include <cmath>
 #include <limits>
 #include "graph.h"
+
+#include <algorithm>
 #include <iomanip>
 
 Node* Graph::addNode(double lon, double lat) {
@@ -107,7 +109,6 @@ void Graph::printPath(const std::vector<Node*>& path) {
         std::cout << "(" << path[i]->lat << ", " << path[i]->lon << ")";
         if (i < path.size() - 1) {
             std::cout << " -> ";
-            // Поиск длины ребра между текущим и следующим узлом
             for (const auto& edge : path[i]->edges) {
                 if (edge.first == path[i + 1]) {
                     total_length += edge.second;

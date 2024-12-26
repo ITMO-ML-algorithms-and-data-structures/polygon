@@ -2,7 +2,6 @@
 #define ALGORITHMS_H
 #include "graph.h"
 #include <vector>
-#include <queue>
 
 std::vector<Node*> bfs(Node *start, Node *goal);
 
