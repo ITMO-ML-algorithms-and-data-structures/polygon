@@ -251,7 +251,7 @@ int main() {
     Graph myGraph;
     myGraph.readGraphFromFile("./spb_graph.txt");
 
-    double startLon = 30.3359683, startLat = 59.9250509; 
+    double startLon = 30.3359683, startLat = 59.9240509; 
     double endLon   = 30.3357778, endLat   = 59.9251315;  
 
     Node* beginNode = myGraph.locateClosestNode(startLat, startLon);
