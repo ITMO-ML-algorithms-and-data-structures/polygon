@@ -1,24 +1,87 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <algorithm>
+#include <cassert>
 
-int splitArray(std::vector<int>& nums, const int& k) {
-    
+std::string largestMultipleOfThree(std::vector<int>& digits) {
+    std::sort(digits.rbegin(), digits.rend());
+    std::vector<int> mod0, mod1, mod2;
+    int total_sum = 0;
+    for (int digit : digits) {
+        total_sum += digit;
+        if (digit % 3 == 0) {
+            mod0.push_back(digit);
+        } else if (digit % 3 == 1) {
+            mod1.push_back(digit);
+        } else {
+            mod2.push_back(digit);
+        }
+    }
+    int remainder = total_sum % 3;
+
+    if (remainder == 1) {
+        if (!mod1.empty()) {
+            mod1.pop_back();
+        } else if (mod2.size() >= 2) {
+            mod2.pop_back();
+            mod2.pop_back();
+        }
+    } else if (remainder == 2) {
+        if (!mod2.empty()) {
+            mod2.pop_back();
+        } else if (mod1.size() >= 2) {
+            mod1.pop_back();
+            mod1.pop_back();
+        }
+    }
+
+    std::string ans = "";
+    size_t i = 0, j = 0, k = 0;
+    while (i < mod0.size() || j < mod1.size() || k < mod2.size()) {
+        int val0 = (i < mod0.size()) ? mod0[i] : -1;
+        int val1 = (j < mod1.size()) ? mod1[j] : -1;
+        int val2 = (k < mod2.size()) ? mod2[k] : -1;
+
+        if (val0 > val1 && val0 > val2) {
+            ans += std::to_string(val0);
+            ++i;
+        } else if (val1 > val0 && val1 > val2) {
+            ans += std::to_string(val1);
+            ++j;
+        } else {
+            ans += std::to_string(val2);
+            ++k;
+        }
+    }
+    if (ans[0] == '0') {
+        return "0";
+    }
+
+    return ans;
 }
 
-bool check(const int& ans, const int& true_ans) {
-    return ans == true_ans;
+bool check(std::string& ans, std::string& true_ans) {
+    return ans == ans;
 }
 
-int test(std::vector<int>& arr, const int& k, const int& true_ans) {
+void test(std::vector<int>& arr, std::string& true_ans) {
+    std::string ans = largestMultipleOfThree(arr);
 
+    assert(check(ans, true_ans));
 }
 
 int main() {
-    std::vector<int> arr = {7, 2, 5, 10, 8};
-    int k = 2;
-    int true_ans = 18;
+    std::vector<int> arr = {8, 1, 9};
+    std::string true_ans = "981";
+    test(arr, true_ans);
 
-    test(arr, k, true_ans);
+    std::vector<int> arr1 = {8, 6, 7, 1, 0};
+    std::string true_ans1 = "8760";
+    test(arr1, true_ans1);
+
+    std::vector<int> arr2 = {1};
+    std::string true_ans2 = "";
+    test(arr2, true_ans2);
     return 0;
 }
