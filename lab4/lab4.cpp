@@ -3,18 +3,16 @@
 #include <chrono>
 
 
-void generateCombinations(const std::vector<int>& arr, std::vector<int>& combination, int K) {
+void generateCombinations(const std::vector<int> arr, std::vector<int> combination, int K) {
         if (combination.size() == K) {
             int sum = 0;
             for (int num : combination) {
                 sum += num;
             }
             if (sum == 0) {
-                std::ios::sync_with_stdio(0);
-                std::cin.tie(0); // Для быстрого вывода
-
+                
                 std::cout << "[";
-                for (size_t i = 0; i < combination.size(); ++i) {
+                for (int i = 0; i < combination.size(); ++i) {
                     std::cout << combination[i];
                     if (i < combination.size() - 1) {
                     std::cout << ", ";
