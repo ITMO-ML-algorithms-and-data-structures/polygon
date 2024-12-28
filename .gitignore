@@ -4,4 +4,7 @@
 *.exe
 *.py
 
+*.tex
+*.pdf
+
 test.cpp

@@ -138,7 +138,6 @@ std::vector<Node*> Graph::BFS(Node* start, Node* target) {
         queue.pop();
 
         if (cur == target) {
-            std::cout << "Found path\n";
             for (Node* i = cur; i != nullptr; i = parent[i])
                 min_path.push_back(i);
 
@@ -183,7 +182,6 @@ std::vector<Node*> Graph::DFS(Node* start, Node* target) {
         visited[cur] = true;
 
         if (cur == target && (depth < min_path.size() || min_path.size() == 0)) {
-            std::cout << "Found path\n";
             min_path.clear();
             for (Node* i = cur; i != nullptr; i = parent[i])
                 min_path.push_back(i);
