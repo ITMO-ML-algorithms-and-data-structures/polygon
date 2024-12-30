@@ -1,0 +1,306 @@
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <fstream>
+#include <iomanip>
+#include <cmath>
+#include <unordered_set>
+#include <queue>
+#include <stack>
+#include <chrono>
+
+using namespace std;
+
+struct Point {
+    double longitude, latitude;
+    bool operator==(const Point& other) const {
+        return longitude == other.longitude && latitude == other.latitude;
+    }
+};
+
+struct PointHash {
+    size_t operator()(const Point& point) const {
+        return hash<double>()(point.longitude) ^ hash<double>()(point.latitude);
+    }
+};
+
+struct Connection {
+    Point destination;
+    double cost;
+};
+
+struct PriorityCompare {
+    bool operator()(const pair<double, Point>& a, const pair<double, Point>& b) {
+        return a.first > b.first;
+    }
+};
+
+unordered_map<Point, vector<Connection>, PointHash> readGraphLine(const string& line) {
+    unordered_map<Point, vector<Connection>, PointHash> graph;
+    stringstream lineStream(line);
+    string keyPart, valuePart;
+    if (getline(lineStream, keyPart, ':')) {
+        stringstream pointStream(keyPart);
+        string lonStr, latStr;
+        if (getline(pointStream, lonStr, ',') && getline(pointStream, latStr, ',')) {
+            Point from = {stod(lonStr), stod(latStr)};
+            if (getline(lineStream, valuePart)) {
+                stringstream connectionsStream(valuePart);
+                string connectionData;
+                while (getline(connectionsStream, connectionData, ';')) {
+                    stringstream connectionStream(connectionData);
+                    string toLon, toLat, costStr;
+                    if (getline(connectionStream, toLon, ',') &&
+                        getline(connectionStream, toLat, ',') &&
+                        getline(connectionStream, costStr)) {
+                        Point to = {stod(toLon), stod(toLat)};
+                        double cost = stod(costStr);
+                        graph[from].push_back({to, cost});
+                        graph[to].push_back({from, cost});
+                    }
+                }
+            }
+        }
+    }
+    return graph;
+}
+
+unordered_map<Point, vector<Connection>, PointHash> loadGraph(const string& filePath) {
+    unordered_map<Point, vector<Connection>, PointHash> graphData;
+    ifstream file(filePath);
+    string lineContent;
+    if (!file.is_open()) {
+        cout << "Cannot read file: " << filePath << endl;
+        return graphData;
+    }
+    while (getline(file, lineContent)) {
+        if (!lineContent.empty()) {
+            auto partialGraph = readGraphLine(lineContent);
+            for (const auto& [key, edges] : partialGraph) {
+                graphData[key].insert(graphData[key].end(), edges.begin(), edges.end());
+            }
+        }
+    }
+    file.close();
+    return graphData;
+}
+
+pair<Point, Point> locateClosestPoints(double x1, double y1, double x2, double y2,
+                                       unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    double closestToStart = INFINITY, closestToEnd = INFINITY;
+    Point start{}, end{};
+    for (const auto& [point, edges] : graph) {
+        double distToStart = sqrt(pow(point.longitude - x1, 2) + pow(point.latitude - y1, 2));
+        double distToEnd = sqrt(pow(point.longitude - x2, 2) + pow(point.latitude - y2, 2));
+        if (distToStart < closestToStart) {
+            start = point;
+            closestToStart = distToStart;
+        }
+        if (distToEnd < closestToEnd) {
+            end = point;
+            closestToEnd = distToEnd;
+        }
+    }
+    return {start, end};
+}
+
+double computePathLength(vector<Point>& path, unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    double length = 0;
+    for (size_t i = 0; i < path.size() - 1; ++i) {
+        const Point& current = path[i];
+        const Point& next = path[i + 1];
+        for (const Connection& edge : graph[current]) {
+            if (edge.destination == next) {
+                length += edge.cost;
+                break;
+            }
+        }
+    }
+    return length;
+}
+
+// BFS
+vector<Point> breadthFirstSearch(Point& start, Point& end, unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    unordered_map<Point, Point, PointHash> parentMap;
+    unordered_set<Point, PointHash> visited;
+    queue<Point> frontier;
+    frontier.push(start);
+    while (!frontier.empty()) {
+        Point current = frontier.front();
+        frontier.pop();
+        if (current == end) {
+            vector<Point> path;
+            for (Point at = end; at != start; at = parentMap[at]) {
+                path.push_back(at);
+            }
+            path.push_back(start);
+            reverse(path.begin(), path.end());
+            return path;
+        }
+        if (visited.find(current) != visited.end()) continue;
+        visited.insert(current);
+        for (const Connection& edge : graph[current]) {
+            if (visited.find(edge.destination) == visited.end()) {
+                frontier.push(edge.destination);
+                parentMap[edge.destination] = current;
+            }
+        }
+    }
+    return {};
+}
+
+// DFS
+vector<Point> depthFirstSearch(Point& start, Point& end, unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    unordered_map<Point, Point, PointHash> parentMap;
+    unordered_set<Point, PointHash> visited;
+    stack<Point> frontier;
+    frontier.push(start);
+    while (!frontier.empty()) {
+        Point current = frontier.top();
+        frontier.pop();
+        if (current == end) {
+            vector<Point> path;
+            for (Point at = end; at != start; at = parentMap[at]) {
+                path.push_back(at);
+            }
+            path.push_back(start);
+            reverse(path.begin(), path.end());
+            return path;
+        }
+        if (visited.find(current) != visited.end()) continue;
+        visited.insert(current);
+        for (const Connection& edge : graph[current]) {
+            if (visited.find(edge.destination) == visited.end()) {
+                frontier.push(edge.destination);
+                parentMap[edge.destination] = current;
+            }
+        }
+    }
+    return {};
+}
+
+//  Dijkstra
+pair<vector<Point>, double> dijkstra(Point& start, Point& end, unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    priority_queue<pair<double, Point>, vector<pair<double, Point>>, PriorityCompare> pq;
+    unordered_map<Point, double, PointHash> distances;
+    unordered_map<Point, Point, PointHash> parentMap;
+    for (const auto& [point, edges] : graph) {
+        distances[point] = INFINITY;
+    }
+    distances[start] = 0;
+    pq.push({0, start});
+    while (!pq.empty()) {
+        Point current = pq.top().second;
+        pq.pop();
+        if (current == end) {
+            vector<Point> path;
+            double totalCost = distances[end];
+            for (Point at = end; at != start; at = parentMap[at]) {
+                path.push_back(at);
+            }
+            path.push_back(start);
+            reverse(path.begin(), path.end());
+            return {path, totalCost};
+        }
+        for (const Connection& edge : graph[current]) {
+            double newDist = distances[current] + edge.cost;
+            if (newDist < distances[edge.destination]) {
+                distances[edge.destination] = newDist;
+                parentMap[edge.destination] = current;
+                pq.push({newDist, edge.destination});
+            }
+        }
+    }
+    return {{}, -1};
+}
+
+//  A*
+pair<vector<Point>, double> aStar(Point& start, Point& end, unordered_map<Point, vector<Connection>, PointHash>& graph) {
+    priority_queue<pair<double, Point>, vector<pair<double, Point>>, PriorityCompare> pq;
+    unordered_map<Point, double, PointHash> gScore, fScore;
+    unordered_map<Point, Point, PointHash> parentMap;
+
+    auto heuristic = [](const Point& a, const Point& b) -> double {
+        return abs(a.longitude - b.longitude) + abs(a.latitude - b.latitude);
+    };
+
+    for (const auto& [point, edges] : graph) {
+        gScore[point] = INFINITY;
+        fScore[point] = INFINITY;
+    }
+    gScore[start] = 0;
+    fScore[start] = heuristic(start, end);
+    pq.push({fScore[start], start});
+
+    while (!pq.empty()) {
+        Point current = pq.top().second;
+        pq.pop();
+        if (current == end) {
+            vector<Point> path;
+            double totalCost = gScore[end];
+            for (Point at = end; at != start; at = parentMap[at]) {
+                path.push_back(at);
+            }
+            path.push_back(start);
+            reverse(path.begin(), path.end());
+            return {path, totalCost};
+        }
+        for (const Connection& edge : graph[current]) {
+            double tentativeG = gScore[current] + edge.cost;
+            if (tentativeG < gScore[edge.destination]) {
+                gScore[edge.destination] = tentativeG;
+                fScore[edge.destination] = tentativeG + heuristic(edge.destination, end);
+                parentMap[edge.destination] = current;
+                pq.push({fScore[edge.destination], edge.destination});
+            }
+        }
+    }
+    return {{}, -1};
+}
+
+int main() {
+    string inputFile = "C:/spb_graph.txt";
+    unordered_map<Point, vector<Connection>, PointHash> cityGraph = loadGraph(inputFile);
+    cout << fixed << setprecision(7);
+
+    double lonStart = 30.49996, latStart = 59.936558;
+    double lonEnd = 30.337795, latEnd = 59.926835;
+    pair<Point, Point> endpoints = locateClosestPoints(lonStart, latStart, lonEnd, latEnd, cityGraph);
+    Point startPoint = endpoints.first, endPoint = endpoints.second;
+
+    // BFS Test
+    auto t1 = chrono::high_resolution_clock::now();
+    vector<Point> bfsPath = breadthFirstSearch(startPoint, endPoint, cityGraph);
+    auto t2 = chrono::high_resolution_clock::now();
+    cout << "Breadth-First Search:" << endl;
+    cout << "Path Length: " << computePathLength(bfsPath, cityGraph) << endl;
+    cout << "Execution Time: " << chrono::duration<double>(t2 - t1).count() << " seconds" << endl;
+
+    // DFS Test
+    t1 = chrono::high_resolution_clock::now();
+    vector<Point> dfsPath = depthFirstSearch(startPoint, endPoint, cityGraph);
+    t2 = chrono::high_resolution_clock::now();
+    cout << "Depth-First Search:" << endl;
+    cout << "Path Length: " << computePathLength(dfsPath, cityGraph) << endl;
+    cout << "Execution Time: " << chrono::duration<double>(t2 - t1).count() << " seconds" << endl;
+
+    // Dijkstra Test
+    t1 = chrono::high_resolution_clock::now();
+    auto dijkstraResult = dijkstra(startPoint, endPoint, cityGraph);
+    t2 = chrono::high_resolution_clock::now();
+    cout << "Dijkstra's Algorithm:" << endl;
+    cout << "Path Length: " << dijkstraResult.second << endl;
+    cout << "Execution Time: " << chrono::duration<double>(t2 - t1).count() << " seconds" << endl;
+
+    // A* Test
+    t1 = chrono::high_resolution_clock::now();
+    auto aStarResult = aStar(startPoint, endPoint, cityGraph);
+    t2 = chrono::high_resolution_clock::now();
+    cout << "A* Algorithm:" << endl;
+    cout << "Path Length: " << aStarResult.second << endl;
+    cout << "Execution Time: " << chrono::duration<double>(t2 - t1).count() << " seconds" << endl;
+
+    return 0;
+}
