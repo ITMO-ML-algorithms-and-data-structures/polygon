@@ -1,0 +1,40 @@
+class Solution {
+public:
+    int minTaps(int n, vector<int>& ranges) {
+         // Сначала создаем массив, который будет хранить правую границу покрытия для каждого интервала
+        std::vector<int> max_right(n + 1, 0);
+
+        // Заполняем max_right для каждого крана
+        for (int i = 0; i <= n; ++i) {
+            int left = std::max(0, i - ranges[i]);   // Левый конец покрытия
+            int right = std::min(n, i + ranges[i]);  // Правый конец покрытия
+            max_right[left] = std::max(max_right[left], right);
+        }
+
+        // Ищем минимальное количество кранов
+        int taps = 0;
+        int end = 0;
+        int curr_end = 0;
+
+        // Проходим от 0 до n и выбираем минимальное количество кранов
+        for (int i = 0; i < n; ++i) {
+            // Если до текущей позиции нельзя добраться, значит невозможно
+            if (i > curr_end) {
+                return -1;
+            }
+
+            // Обновляем правую границу, которую можем достичь
+
+            curr_end = std::max(curr_end, max_right[i]);
+
+            // Если достигли конца текущего интервала, то открываем новый кран
+            
+            if (i == end) {
+                ++taps;
+                end = curr_end;
+            }
+        }
+        return end >= n ? taps : -1;
+    }
+};
+        
