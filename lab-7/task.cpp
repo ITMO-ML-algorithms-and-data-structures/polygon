@@ -3,6 +3,8 @@
 #include <string>
 #include <algorithm>
 #include <cassert>
+#include <random>
+#include <chrono>
 
 std::string largestMultipleOfThree(std::vector<int>& digits) {
     std::sort(digits.rbegin(), digits.rend());
@@ -37,7 +39,7 @@ std::string largestMultipleOfThree(std::vector<int>& digits) {
     }
 
     std::string ans = "";
-    size_t i = 0, j = 0, k = 0;
+    int i = 0, j = 0, k = 0;
     while (i < mod0.size() || j < mod1.size() || k < mod2.size()) {
         int val0 = (i < mod0.size()) ? mod0[i] : -1;
         int val1 = (j < mod1.size()) ? mod1[j] : -1;
@@ -60,14 +62,29 @@ std::string largestMultipleOfThree(std::vector<int>& digits) {
 
     return ans;
 }
+std::vector<int> randArr(const int& n) {
+    std::vector<int> arr(n);
+    std::random_device rd;
+    std::mt19937 seed(rd());
+
+    for (int i = 0; i < n; i++) {
+        arr[i] = seed() % 10;
+    }
+    return arr;
+}
+
 
 bool check(std::string& ans, std::string& true_ans) {
     return ans == ans;
 }
 
 void test(std::vector<int>& arr, std::string& true_ans) {
+    // auto start = std::chrono::high_resolution_clock::now();
     std::string ans = largestMultipleOfThree(arr);
+    // auto end = std::chrono::high_resolution_clock::now();
+    // std::chrono::duration<double> duration = end - start;
 
+    // std::cout << duration.count() << "\n";
     assert(check(ans, true_ans));
 }
 
