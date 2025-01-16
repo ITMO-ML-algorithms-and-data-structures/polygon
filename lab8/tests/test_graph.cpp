@@ -12,7 +12,7 @@
 #include <chrono>
 #include <cassert>
 
-// Include the Graph and related functions from graph_algorithms.h
+
 #include "graph_algorithms.h"
 
 void test_graph_loading() {
