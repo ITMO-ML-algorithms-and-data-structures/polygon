@@ -39,5 +39,6 @@ int main() {
     }
 
     print_results(baseline_score, best_score, counter, best_features);
-    return !check_results(baseline_score, best_score);
+    
+    return check_results(baseline_score, best_score);
 }
