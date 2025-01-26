@@ -36,9 +36,9 @@ jobs:
 
         echo "Компилируем main.cpp..."
         g++ -I/usr/include -I/usr/lib -o build/main src/lab4_extra/entrypoint/main.cpp -larmadillo -fopenmp
-        echo "✅ main.cpp скомпилировался"
+        echo "✅ main.cpp успешно скомпилировался"
 
-        echo "Запускаем main.cpp..."
+        echo "🔍 Запускаем main.cpp..."
         ./build/main || { echo "❌ Ошибка при запуске main.cpp" >&2; exit 1; }
 
     - name: 🔍 Проверка изменений в файлах
@@ -56,12 +56,8 @@ jobs:
           exit 1
         fi
 
-    - name: 📝 Заключение
+    - name: ✅ Все шаги выполнены успешно. Тесты пройдены!
       if: success()
-      run: |
-        echo "✅ Все шаги выполнены успешно. Тесты пройдены!"
 
-    - name: ❌ Заключение
+    - name: ❌ Ошибка в тестах или неразрешенные изменения.
       if: failure()
-      run: |
-        echo "❌ Ошибка в тестах или неразрешенные изменения."
