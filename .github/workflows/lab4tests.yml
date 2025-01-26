@@ -9,55 +9,59 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-    - name: 🔃 Checkout repository
+    - name: 🔃 Клонируем репозиторий
       uses: actions/checkout@v3
 
-    - name: 🔄 Cache
+    - name: 🔄 Кэш
       uses: actions/cache@v3
       with:
         path: |
           build
-        key: ${{ runner.os }}-lab4-mlpack-${{ hashFiles('main.cpp', 'modelling.cpp', 'reading.cpp', 'utils.cpp') }}
+        key: lab4-${{ runner.os }}-lab4-mlpack-${{ hashFiles('src/config.cpp', 'src/lab4_extra/entrypoint/main.cpp', 'src/lab4_extra/modelling.cpp', 'src/lab4_extra/reading.cpp', 'src/lab4_extra/utils.cpp') }}
         restore-keys: |
-          ${{ runner.os }}-lab4-mlpack-${{ hashFiles('main.cpp', 'modelling.cpp') }}
+          lab4-${{ runner.os }}-lab4-mlpack-${{ hashFiles('src/lab4_extra/entrypoint/main.cpp', 'src/lab4_extra/modelling.cpp', 'src/lab4_extra/reading.cpp', 'src/lab4_extra/utils.cpp') }}
 
-    - name: ⬇️ Install dependencies
+    - name: ⬇️ Установка зависимостей
       run: |
         sudo apt update
         sudo apt install -y g++ libarmadillo-dev libensmallen-dev libmlpack-dev 
 
-    - name: 🔨 Build and Test
+    - name: 🔨 Сборка и тесты
+      timeout-minutes: 5
       run: |
         mkdir -p build
 
-        # Компиляция main.cpp
-        echo "Compiling main.cpp..."
+        echo "Компилируем main.cpp..."
         g++ -I/usr/include -I/usr/lib -o build/main src/lab4_extra/entrypoint/main.cpp -larmadillo -fopenmp
-        echo "✅ main.cpp compiled successfully."
+        echo "✅ main.cpp скомпилировался"
 
-        # # Компиляция test.cpp
-        # echo "Compiling test.cpp..."
-        # g++ -I/usr/include -I/usr/lib -o build/test src/lab4_extra/entrypoint/test.cpp -larmadillo -fopenmp
-        # echo "✅ test.cpp compiled successfully."
+        echo "Запускаем main.cpp..."
+        ./build/main || { echo "❌ Ошибка при запуске main.cpp" >&2; exit 1; }
 
-        # Запуск main.cpp
-        echo "Running main.cpp..."
-        ./build/main || { echo "❌ Error running main.cpp" >&2; exit 1; }
-
-        # # Запуск test.cpp
-        # echo "Running test.cpp..."
-        # ./build/test || { echo "❌ Error running test.cpp" >&2; exit 1; }
-
-    - name: 🔍 Check for file changes
+    - name: 🔍 Проверка изменений в файлах
       run: |
-        echo "🔍 Checking for modified files compared to main branch..."
+        echo "🔍 Проверка изменений в файлах..."
         git fetch origin main
         MODIFIED_FILES=$(git diff --name-only origin/main)
-        echo " ↔️ Modified files since main:"
+        echo " ↔️ Измененные файлы:"
         echo "$MODIFIED_FILES"
 
-    - name: 📝 Final Report
+        FORBIDDEN_CHANGES=$(echo "$MODIFIED_FILES" | grep -v -E "^(src/config.cpp|src/feature_selection.cpp)$")
+        if [ -n "$FORBIDDEN_CHANGES" ]; then
+          echo "❌ Неразрешенные изменения:"
+          echo "$FORBIDDEN_CHANGES"
+          exit 1
+        fi
+
+    - name: 📝 Заключение
+      if: success()
       run: |
-        echo "✅ All steps executed successfully. Tests passed!"
+        echo "✅ Все шаги выполнены успешно. Тесты пройдены!"
+
+    - name: ❌ Заключение
+      if: failure()
+      run: |
+        echo "❌ Ошибка в тестах или неразрешенные изменения."
