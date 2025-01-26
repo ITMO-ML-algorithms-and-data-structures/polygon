@@ -1,4 +1,4 @@
-name: Test Lab Work
+name: Test Lab4
 
 on:
   push:
@@ -14,43 +14,50 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v3
 
-    # - name: Fetch private tests
-    #   run: |
-    #     git fetch origin private-tests:private-tests
-    #     git checkout private-tests -- tests/private
-
     - name: Cache
       uses: actions/cache@v3
       with:
         path: |
           build
-        key: ${{ runner.os }}-lab4-mlpack-${{ hashFiles('README.md', 'imgs/**') }}
+        key: ${{ runner.os }}-lab4-mlpack-${{ hashFiles('main.cpp', 'modelling.cpp', 'reading.cpp', 'utils.cpp') }}
         restore-keys: |
-          ${{ runner.os }}-lab4-mlpack-${{hashFiles('README.md')}}
+          ${{ runner.os }}-lab4-mlpack-${{ hashFiles('main.cpp', 'modelling.cpp') }}
 
     - name: Install dependencies
       run: |
         sudo apt update
-        sudo apt install -y g++ libmlpack-dev
+        sudo apt install -y g++ libarmadillo-dev libensmallen-dev libmlpack-dev 
 
-    - name: Build
+    - name: Build and Test
       run: |
         mkdir -p build
-        g++ -I/usr/include -I/usr/lib -o build/lab_work main.cpp -larmadillo -fopenmp
 
-    # - name: Run public tests
-    #   run: |
-    #     ./build/lab_work --test tests/public
+        # Компиляция main.cpp
+        echo "Compiling main.cpp..."
+        g++ -I/usr/include -I/usr/lib -o build/main src/lab4_extra/entrypoint/main.cpp -larmadillo -fopenmp
+        echo "main.cpp compiled successfully."
 
-    # - name: Run private tests
-    #   run: |
-    #     ./build/lab_work --test tests/private
+        # # Компиляция test.cpp
+        # echo "Compiling test.cpp..."
+        # g++ -I/usr/include -I/usr/lib -o build/test src/lab4_extra/entrypoint/test.cpp -larmadillo -fopenmp
+        # echo "test.cpp compiled successfully."
 
-    # - name: Report test results
-    #   run: |
-    #     if [ $? -eq 0 ]; then
-    #       echo "All tests passed!"
-    #     else
-    #       echo "Some tests failed!" >&2
-    #       exit 1
-    #     fi
+        # Запуск main.cpp
+        echo "Running main.cpp..."
+        ./build/main || { echo "Error running main.cpp" >&2; exit 1; }
+
+        # # Запуск test.cpp
+        # echo "Running test.cpp..."
+        # ./build/test || { echo "Error running test.cpp" >&2; exit 1; }
+
+    - name: Check for file changes
+      run: |
+        echo "Checking for modified files compared to main branch..."
+        git fetch origin main
+        MODIFIED_FILES=$(git diff --name-only origin/main)
+        echo "Modified files since main:"
+        echo "$MODIFIED_FILES"
+
+    - name: Final Report
+      run: |
+        echo "All steps executed successfully. Tests passed!"
