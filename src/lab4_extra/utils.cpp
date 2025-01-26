@@ -24,3 +24,11 @@ void print_results(float &baseline_score,
     }
     std::cout << std::endl;
 }
+
+bool check_results(float& baseline_score, float& best_score) {
+    if (best_score > baseline_score) {
+        return true;
+    } else {
+        return false;
+    }
+}
