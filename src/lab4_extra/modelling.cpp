@@ -7,6 +7,10 @@
 #include <vector>
 #include <algorithm>
 
+/**
+ * @brief перевести матрицу vec<vec<T>> в представление arma::mat
+ * @warning Не изменяйте эту функцию.
+ */
 template <typename T>
 arma::mat mat_from_vectors(std::vector<std::vector<T>> &matrix) {
     size_t rows = matrix.size();
@@ -25,6 +29,10 @@ arma::mat mat_from_vectors(std::vector<std::vector<T>> &matrix) {
     return mat;
 }
 
+/**
+ * @brief удалить столбцы из матрицы
+ * @warning Не изменяйте эту функцию.
+ */
 arma::mat drop_columns(arma::mat &dataset, std::vector<int> indices) {
     arma::uvec columns_to_left(dataset.n_rows - indices.size());
 
@@ -51,6 +59,8 @@ arma::mat drop_columns(arma::mat &dataset, std::vector<int> indices) {
  * @param[in] target_column_index Индекс целевого столбца (считать в датасете с индекса 0)
  * @param[in] id_column_index Индекс id или index столбца если он есть, который не важен модели при обучении
  * @return Метрика качества RMSE
+ * 
+ * @warning Не изменяйте эту функцию.
  */
 float evaluate_dataset(arma::mat dataset, short int target_column_index, short int id_column_index = -1) {
     // Взять целевой столбец из датасета (таргет)

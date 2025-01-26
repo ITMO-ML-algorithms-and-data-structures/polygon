@@ -1,0 +1,56 @@
+name: Test Lab Work
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    # - name: Fetch private tests
+    #   run: |
+    #     git fetch origin private-tests:private-tests
+    #     git checkout private-tests -- tests/private
+
+    - name: Cache
+      uses: actions/cache@v3
+      with:
+        path: |
+          build
+        key: ${{ runner.os }}-lab4-mlpack-${{ hashFiles('README.md', 'imgs/**') }}
+        restore-keys: |
+          ${{ runner.os }}-lab4-mlpack-${{hashFiles('README.md')}}
+
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y g++ libmlpack-dev
+
+    - name: Build
+      run: |
+        mkdir -p build
+        g++ -I/usr/include -I/usr/lib -o build/lab_work main.cpp -larmadillo -fopenmp
+
+    # - name: Run public tests
+    #   run: |
+    #     ./build/lab_work --test tests/public
+
+    # - name: Run private tests
+    #   run: |
+    #     ./build/lab_work --test tests/private
+
+    # - name: Report test results
+    #   run: |
+    #     if [ $? -eq 0 ]; then
+    #       echo "All tests passed!"
+    #     else
+    #       echo "Some tests failed!" >&2
+    #       exit 1
+    #     fi

@@ -3,8 +3,11 @@
 #include <iostream>
 #include <sstream>
 
-
-arma::mat loadDataset(const char* path) {
+/**
+ * @brief Загрузка датасета из файла
+ * @warning Не изменяйте эту функцию.
+ */
+arma::mat loadDataset(const char *path) {
     std::ifstream file(path);
     if (!file.is_open()) {
         throw std::runtime_error("Could not open file.");
